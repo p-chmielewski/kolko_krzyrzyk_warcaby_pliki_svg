@@ -1,0 +1,1019 @@
+#include <iostream>
+#include <fstream>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+//wymiary okna svg 
+const int wysokosc = 900;
+const int szerokosc = 900;
+
+void generowanie_pustego_pliku() {
+    ofstream plik;
+    plik.open("pusty_plik.svg");
+    if (!plik.is_open()) {
+        cout << "Problem z plikiem";
+        return;
+    }
+    else {
+        plik << "<svg width=\"" << szerokosc << "\" height=\"" << wysokosc << "\" xmlns=\"http://www.w3.org/2000/svg\">" << endl;
+        plik << "</svg>" << endl;
+        plik.close();
+        cout << "Plik svg zostal utrworzony";
+    }
+}
+// x, y - wspolrzedne lewego gornego rogu prostokata; w - szzerokosc, h - wysokosc
+bool czy_elementy_nachodza(int x1, int y1, int w1, int h1, int x2, int y2, int w2, int h2) {
+    if (x1 + w1 <= x2 or x2 + w2 <= x1 or y1 + h1 <= y2 or y2 + h2 <= y1) {
+        return false; // nie nachodza na siebie
+    }
+    else {
+        return true; //nachodza na siebie
+    }
+}
+void generowanie_zaawansowanego_pliku() {
+    int kx, ky, kr; //kolo (kx,ky - wspolrzedne srodka, kr - promien)
+    int px, py, pw, ph; //prostokat (px, py - wpoolrzedne gornego lewego rogu; pw - szerokosc, ph - wysokosc)
+    int lx1, ly1, lx2, ly2; //linia (l1x, l1y - wspolrzedne poczatku linii; l2x, l2y - wspolrzedne konca linii)
+    string kolorK, kolorP, kolorL;
+    while (true) {
+        cout << endl << "Podaj dane kola (x,y, r, kolor): ";
+        cin >> kx >> ky >> kr >> kolorK;
+        cout << endl << "Podaj dane prostokata (x, y, w, h, kolor): ";
+        cin >> px >> py >> pw >> ph >> kolorP;
+        cout << endl << "Podaj dane linii (x1, y1, x2, y2, kolor): ";
+        cin >> lx1 >> ly1 >> lx2 >> ly2 >> kolorL;
+
+        //uproszczenie kola do kwadratu dla kolizji
+        int kwadK_x = kx - kr;
+        int kwadK_y = ky - kr;
+        int kwadK_bok = 2 * kr;
+
+        //uproszczenie linii do prostokata o przekatnej jaka jest ta linia 
+        int lin_x = (lx1 < lx2) ? lx1 : lx2;
+        int lin_y = (ly1 < ly2) ? ly1 : ly2;
+        int lin_w = abs(lx1 - lx2) + 1; //+1 jest zabezpieczeniem przed zerowa szzerokoscia/wysokoscia
+        int lin_h = abs(ly1 - ly2) + 1;
+        //sprawdzanie czy figury sie przecinaja
+        if (czy_elementy_nachodza(kwadK_x, kwadK_y, kwadK_bok, kwadK_bok, px, py, pw, ph) or
+            czy_elementy_nachodza(kwadK_x, kwadK_y, kwadK_bok, kwadK_bok, lin_x, lin_y, lin_w, lin_h) or
+            czy_elementy_nachodza(px, py, pw, ph, lin_x, lin_y, lin_w, lin_h)) {
+            cout << "Figury na siebie nachodza, podaj inne dane: ";
+        }
+        else {
+            break;
+        }
+
+    }
+    ofstream plik2;
+    plik2.open("zaaw_projekt.svg");
+    if (!plik2.is_open())
+        cout << "Problem z plikiem";
+    else {
+        plik2 << "<svg width=\"" << szerokosc << "\" height=\"" << wysokosc << "\" xmlns=\"http://www.w3.org/2000/svg\">" << endl;
+        //kolo
+        plik2 << "<circle cx=\"" << kx << "\" cy=\"" << ky << "\" r=\"" << kr << "\" fill=\"" << kolorK << "\" />" << endl;
+        //prostokat
+        plik2 << "<rect x=\"" << px << "\" y=\"" << py << "\" width=\"" << pw << "\" height=\"" << ph << "\" fill=\"" << kolorP << "\" />" << endl;
+        //linia
+        plik2 << "<line x1=\"" << lx1 << "\" y1=\"" << ly1 << "\" x2=\"" << lx2 << "\" y2=\"" << ly2 << "\" stroke=\"" << kolorL << "\" stroke-width=\"3\" />" << endl;
+        plik2 << "</svg>" << endl;
+        plik2.close();
+        cout << "zaawansowany plik svg zostal utworzony";
+    }
+
+
+
+}
+void pomoc() {
+    system("cls");
+    cout << "---INSTRUKCJA OBSLUGI---" << endl << endl;
+    cout << "Wszytskie pliki svg generowane sa w tym samym folderze w ktorym znajduje sie projekt. " << endl 
+        << "W przypadku kolka i krzyuzyka oraz warcabow aby widziec rozgrywke w pliku svg na bierzaco nalezy odswierzac przegladarke po kazdym ruchu." << endl << endl;
+    cout << "Opcja 1: generowanie pustego pliku svg - generuje pusty plik svg o nazwie 'pusty_plik'" << endl << endl;
+    cout << "Opcja 2: generowanie zaawansowanego (nazwa - 'zaaw_projekt') pliku svg - prosi o podanie parametrow 3 figur: kola, prostokata i linii." << endl
+        << "Te parametry to odpowiednio:" << endl
+        << "Dla kola - wspolrzedna x, wspolrzedna y, promien, kolor" << endl
+        << "Dla prostokata - wspolrzedna x (lewego gornego rogu prostokata), wspolrzedna y (lewego gornego rogu prostokata), szerokosc, wysokosc, kolor" << endl
+        << "Dla linii - wspolrzedna x poczatku linii, wspolrzedna y poczatku linii, wspolrzedna x konca linii, wspolrzedna y konca linii, kolor." << endl
+        << "Jesli wspomniane figury na siebie nachodza to uzytkownik jest proszony o ponowne wprowadzenie danych do momentu kiedy figury nie beda na siebie nachodzic. Podajac parametry nalezy miec swiadomosc z eplansza ma wymiary 900x900." << endl << endl;
+    cout << "Opcja 3: gra w kolko i krzyzyk z innym graczem - jeden z graczy jest O a drugi X, zawsze zaczyna O. Celem jest ustawienie 3 swoich znakow w jednej linii (poziomo, pionowo lub na skos)." << endl
+        << "Aby wykonac ruch nalezy wprowadzic kolejno numer wiersza a potem numer kolumny ktore wskazuja na pole na ktorym chcemy ustawic nasz znak." << endl
+        << "Na start gry generowany jest plik svg o nazwie kolko_krzyzyk i co kazdy ruch jest on aktualizowany." << endl
+        << "Gdy ktorys z graczy wygra wyswietlany jak odpowiedni komunikat, a kiedy skoncza sie wolne pola nastepuje remis." << endl << endl;
+    cout << "Opcja 4: gra w kolko i krzyzyk z komputerem - dziala praktycznie tak samo jak opcja 3, tylko ze jednym z graczy jest komputer." << endl
+        << "Po wybraniu opcji 4 zostaniemy zapytani o wybranie poziomu trudnosci (latwy/trudny) nalezy wtedy wprowadzic odpowiednia cyfre (1/2)." << endl
+        << "Poziom latwy sprawia ze komputer losuje miejsce na ktore postawi swoj znak." << endl
+        << "Poziom trudny sprawia ze komputer kieruje sie bardziej zaawansowana logika - sprawdza jaki ruch umozliwia mu zwyciestwo, blokuje przeciwnika, stawia znaki obok swoich oraz zajmuje srodek planszy (najlepszy ruch pod katem strategicznym)" << endl << endl;
+    cout << "Opcja 5: warcaby - gra w warcaby na planszy 8x8, jest gracz z pionkami bialymi (B) oraz gracz z pionkami czarnymi (C), kazdy ma na start po 12 pionkow." << endl
+        << "Mozna ruszac sie tylko na skos o jedno pole pionkiem a damka (BD/CD) o wybrana ilosc pol, mozna bic przeciwnikow 'przeskakujac' przez nich." << endl
+        << "Na poczatku rozgrywki gracz pytany jest czy chce kontynuowac rozpoczeta rozgrywke czy zaczac od nowa (nalezy wybrac: od nowa - 1, kontynuacja - 2)" << endl
+        << "W kazdym ruchu gracz jest pytany o podanie kolejno wiersza i kolumny na ktorym znajduje sie wybrany pionek a potem o wiersz i kolumne na ktore ten pionek ma sie ruszyc." << endl
+        << "Dla warcabow rowniez jest tworzony plik svg, nazwa - 'warcaby', jest tam wyswietlana cala plansza i jest aktualizowana na bierzaco. Pionki sa tam kolkami odpowiedniego koloru, a damki maja zlotwa obramowke i korone." << endl
+        << "Istnieje opcja wstrzymania rozgrywki - wystarczy wpisac '0' gdy wyskaktuje zapytanie o kolejny ruch. Aby pozniej kontynuowac ta rozgrywke przy wlaczaniu warcabow tzreba wybrac opcje 2 (kontynuuj rozpoczeta rozgrywke)" << endl << endl;
+    cout << "Jesli chcemy zamknac program wystraczy ze w menu wprowadzimy 'x'." << endl << endl;
+    cout << "Zycze udanej rozgrywki!" << endl;
+}
+string koniec_gry(string plansza[3][3], bool czy_remis) {
+    string wynik = "";
+    //warunki wygranej dla O(wypelnienie przez ten znak calego rzedu/kolumny/skosu
+    if (czy_remis == false) {
+        if ((plansza[0][0] == "O" and plansza[1][0] == "O" and plansza[2][0] == "O") or (plansza[0][1] == "O" and plansza[1][1] == "O" and plansza[2][1] == "O") 
+            or (plansza[0][2] == "O" and plansza[1][2] == "O" and plansza[2][2] == "O") or(plansza[0][0] == "O" and plansza[0][1] == "O" and plansza[0][2] == "O") 
+            or (plansza[1][0] == "O" and plansza[1][1] == "O" and plansza[1][2] == "O") or (plansza[2][0] == "O" and plansza[2][1] == "O" and plansza[2][2] == "O") 
+            or (plansza[0][0] == "O" and plansza[1][1] == "O" and plansza[2][2] == "O") or (plansza[0][2] == "O" and plansza[1][1] == "O" and plansza[2][0] == "O")) {
+            wynik = "O";
+        }
+        //warunki wygranej dla X(wypelnienie przez ten znak calego rzedu/kolumny/skosu
+        else if ((plansza[0][0] == "X" and plansza[1][0] == "X" and plansza[2][0] == "X") or (plansza[0][1] == "X" and plansza[1][1] == "X" and plansza[2][1] == "X")
+            or (plansza[0][2] == "X" and plansza[1][2] == "X" and plansza[2][2] == "X") or(plansza[0][0] == "X" and plansza[0][1] == "X" and plansza[0][2] == "X") 
+            or (plansza[1][0] == "X" and plansza[1][1] == "X" and plansza[1][2] == "X") or (plansza[2][0] == "X" and plansza[2][1] == "X" and plansza[2][2] == "X") 
+            or (plansza[0][0] == "X" and plansza[1][1] == "X" and plansza[2][2] == "X") or (plansza[0][2] == "X" and plansza[1][1] == "X" and plansza[2][0] == "X")) {
+            wynik = "X";
+        }
+    }
+    else if (czy_remis == true)
+        wynik = "remis";
+    return wynik;
+
+}
+void kolko_krzyzyk_svg(string plansza[3][3]) {
+    ofstream plik3;
+    plik3.open("kolko_krzyzyk.svg");
+    if (!plik3.is_open()) {
+        cout << "Problem z plikiem";
+    }
+    else {
+        //rysowanie pustej planszy
+        plik3 << "<svg width=\"" << szerokosc + 50 << "\" height=\"" << wysokosc + 50 << "\" xmlns=\"http://www.w3.org/2000/svg\">" << endl;
+        plik3 << "<line x1=\"" << 0 + 50 << "\" y1=\"" << 300 + 50 << "\" x2=\"" << 900 + 50 << "\" y2=\"" << 300 + 50 << "\" stroke=\"" << "black" << "\" stroke-width=\"3\" />" << endl;
+        plik3 << "<line x1=\"" << 0 + 50 << "\" y1=\"" << 600 + 50 << "\" x2=\"" << 900 + 50 << "\" y2=\"" << 600 + 50 << "\" stroke=\"" << "black" << "\" stroke-width=\"3\" />" << endl;
+        plik3 << "<line x1=\"" << 300 + 50 << "\" y1=\"" << 0 + 50 << "\" x2=\"" << 300 + 50 << "\" y2=\"" << 900 + 50 << "\" stroke=\"" << "black" << "\" stroke-width=\"3\" />" << endl;
+        plik3 << "<line x1=\"" << 600 + 50 << "\" y1=\"" << 0 + 50 << "\" x2=\"" << 600 + 50 << "\" y2=\"" << 900 + 50 << "\" stroke=\"" << "black" << "\" stroke-width=\"3\" />" << endl;
+
+        for (int i = 0; i < 3; i++) { //wiersze
+            plik3 << "<text x='10' y='" << i * 300 + 150 << "' font-family= 'Arial' font-size='40' fill='black'>" << i + 1 << "</text>" << endl;
+            plik3 << "<text  x='" << i * 300 + 150 << "' y='40' font-family= 'Arial' font-size='40' fill='black'>" << i + 1 << "</text>" << endl;
+            for (int j = 0; j < 3; j++) { //kolumny
+                int cx = j * 300 + 150 + 50;
+                int cy = i * 300 + 150 + 50;
+                if (plansza[i][j] == "O")
+                    plik3 << "<circle cx=\"" << cx << "\" cy=\"" << cy << "\" r=\"" << 140 << "\" stroke=\"" << "black" << "\" stroke-width=\"3\" fill=\"none\" />" << endl;
+                int l1x1 = j * 300 + 10 + 50;
+                int l1x2 = (j + 1) * 300 - 10 + 50;
+                int l1y1 = i * 300 + 10 + 50;
+                int l1y2 = (i + 1) * 300 - 10 + 50;
+                int l2x1 = (j + 1) * 300 - 10 + 50;
+                int l2x2 = j * 300 + 10 + 50;
+                int l2y1 = i * 300 + 10 + 50;
+                int l2y2 = (i + 1) * 300 - 10 + 50;
+                if (plansza[i][j] == "X") {
+                    plik3 << "<line x1=\"" << l1x1 << "\" y1=\"" << l1y1 << "\" x2=\"" << l1x2 << "\" y2=\"" << l1y2 << "\" stroke=\"" << "black" << "\" stroke-width=\"3\" />" << endl; //pierwsza linia X: z lewego gornego rogu do prawego dolnego rogu
+                    plik3 << "<line x1=\"" << l2x1 << "\" y1=\"" << l2y1 << "\" x2=\"" << l2x2 << "\" y2=\"" << l2y2 << "\" stroke=\"" << "black" << "\" stroke-width=\"3\" />" << endl; //druga lina X: z prawego gornego rogu do lewego dolnego rogu
+                }
+            }
+        }
+
+        plik3 << "</svg>" << endl;
+        plik3.close();
+
+    }
+
+}
+bool kolko_krzyzyk() {
+    string plansza[3][3] = {
+        {" " , " ", " "},
+        {" ", " ", " "},
+        {" ", " ", " "}
+    };
+    int wiersz, kolumna, nr_ruchu = 0; //pierwszy ruch bedzie mial indeks 0
+    bool remis = false;
+    const int limit_czasu = 30; //(sekund)
+    //wyswietlanie pustej planszy w svg
+    kolko_krzyzyk_svg(plansza);
+    cout << "Stworzono plik svg z plansza (nazwa: kolko_krzyzyk)" << endl;
+    //wyswietlanie pustej planszy w konsoli
+    cout << "  1   2   3" << endl;
+    for (int i = 0; i < 3; i++) {
+        cout  << i+1 << "   |   |   " << endl;
+        if (i < 2)
+            cout << " ---+---+---" << endl;
+    }
+    cout << "Obowiazuje limit czasu 30 sekund na wykonanie ruchu przez uzytkownika" << endl;
+
+
+
+
+
+    while (true) {
+        if (nr_ruchu % 2 == 0)
+            cout << "Teraz ruch O" << endl;
+        else
+            cout << "Teraz ruch X" << endl;
+        cout << "W ktorym polu chcesz postawic znak?(wiersz, kolumna): ";
+        time_t start = time(0); //poczatek pomiaru czasu
+        //zabezpieczenie przed podaniem przez uzytkownika nieprawidloowych danych w miejsce wiersz i kolumna
+        if (!(cin >> wiersz >> kolumna)) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            //czyszczenie terminala
+            system("cls");
+            //ponowne wyswietlanie planszy
+            cout << "  1   2   3" << endl;
+            for (int i = 0; i < 3; i++) {
+                cout << i+1 << " " << plansza[i][0] << " | " << plansza[i][1] << " | " << plansza[i][2] << endl;
+                if (i < 2)
+                    cout << "---+---+---" << endl;
+            }
+            if (nr_ruchu % 2 == 0)
+                cout << "Teraz ruch O" << endl;
+            else
+                cout << "Teraz ruch X" << endl;
+            cout << "Bledne wspolrzedne! Podaj liczby od 1 do 3." << endl;
+            cout << "Sprobuj jeszcze raz(wiersz, kolumna): ";
+            continue;
+        }
+        time_t koniec = time(0);
+        double czas_tury = difftime(koniec, start);
+        if (czas_tury > limit_czasu) {
+            cout << "Przegrales! Przekroczyles limit czasu (ktory wynosi 30 sekund) o " << czas_tury-limit_czasu << " sekund(y)";
+            return false;
+        }
+        //czyszczenie terminala
+        system("cls");
+        if (wiersz < 1 or wiersz > 3 or kolumna < 1 or kolumna > 3) {
+            //ponowne rysowsnie planszy
+            cout << "  1   2   3" << endl;
+            for (int i = 0; i < 3; i++) {
+                cout << i+1 << " " << plansza[i][0] << " | " << plansza[i][1] << " | " << plansza[i][2] << endl;
+                if (i < 2)
+                    cout << " ---+---+---" << endl;
+            }
+            if (nr_ruchu % 2 == 0)
+                cout << "Teraz ruch O" << endl;
+            else
+                cout << "Teraz ruch X" << endl;
+            cout << "Bledne wspolrzedne! Podaj liczby od 1 do 3." << endl;
+            cout << "Sprobuj jeszcze raz(wiersz, kolumna): ";
+            continue;
+        }
+        wiersz -= 1; //dopasowywujemy dane wprowadzone przez uzytkownika do sposobu w jaki dzialaja tablice (numerowane od 0 a nie od 1)
+        kolumna -= 1;
+        //blokada nadpisywania pol
+        if (plansza[wiersz][kolumna] != " ") {
+            cout << "  1   2   3" << endl;
+            for (int i = 0; i < 3; i++) {
+                cout << i+1 << " " << plansza[i][0] << " | " << plansza[i][1] << " | " << plansza[i][2] << endl;
+                if (i < 2)
+                    cout << " ---+---+---" << endl;
+            }
+            if (nr_ruchu % 2 == 0)
+                cout << "Teraz ruch O" << endl;
+            else
+                cout << "Teraz ruch X" << endl;
+            cout << "To pole jest juz zajete! Wybierz inne(wiersz, kolumna): ";
+            continue;
+        }
+
+        if (nr_ruchu % 2 == 0)
+            plansza[wiersz][kolumna] = "O";
+        else
+            plansza[wiersz][kolumna] = "X";
+        cout << "  1   2   3" << endl;
+        for (int i = 0; i < 3; i++) {
+            cout << i+1 << " " << plansza[i][0] << " | " << plansza[i][1] << " | " << plansza[i][2] << endl;
+            if (i < 2)
+                cout << " ---+---+---" << endl;
+        }
+        nr_ruchu++;
+        kolko_krzyzyk_svg(plansza);
+
+        if (koniec_gry(plansza, remis) == "O") {
+            cout << "wygrywa O!";
+            break;
+        }
+        else if (koniec_gry(plansza, remis) == "X") {
+            cout << "wygrywa X!";
+            break;
+        }
+        if (nr_ruchu == 9) {
+            cout << "Remis!";
+            bool remis = true;
+            return remis;
+            break;
+        }
+
+
+
+    }
+
+
+}
+
+
+void ruch_PC_poziom_latwy(string plansza[3][3], string znak_PC) {
+    int w, k;
+    do {
+        w = rand() % 3;
+        k = rand() % 3;
+    } while (plansza[w][k] != " ");
+    plansza[w][k] = znak_PC;
+}
+void ruch_PC_poziom_trudny(string plansza[3][3], string znak_PC) {
+    bool remis = false;
+    string znak_gracza = (znak_PC == "O") ? "X" : "O";
+    //priorytet 1: czy PC moze wygrac w tym ruchu?
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (plansza[i][j] == " ") {
+                plansza[i][j] = znak_PC;
+                if (koniec_gry(plansza, remis) == znak_PC) {
+                    return;
+                }
+                else
+                    plansza[i][j] = " ";
+            }
+        }
+    }
+    // priorytet 2: blokowanie gracza
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (plansza[i][j] == " ") {
+                plansza[i][j] = znak_gracza;
+                if (koniec_gry(plansza, remis) == znak_gracza) {
+                    plansza[i][j] = znak_PC; //blokada
+                    return;
+                }
+                else
+                    plansza[i][j] = " ";
+            }
+        }
+    }
+    //priorytet 3: stawianie obok swojego znaku
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (plansza[i][j] == " ") {
+                for (int i2 = -1; i2 <= 1; i2++) { //sprawdzamy sasiednie pola w poszukiwaniu swoich znakow
+                    for (int j2 = -1; j2 <= 1; j2++) {
+                        if (i2 == 0 and j2 == 0) continue; //nie sprawdzamy tego pola bo to nie byloby to sasiednie pole tylko pole na ktorym aktualnie jestesmy
+                        int ni = i + i2; //nowe i
+                        int nj = j + j2; //nowe j
+                        if (ni >= 0 and ni < 3 and nj >= 0 and nj < 3) {
+                            if (plansza[ni][nj] == znak_PC) {
+                                plansza[i][j] = znak_PC;
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    //priorytet 4 zajmowanie srodka 
+    if (plansza[1][1] == " ") {
+        plansza[1][1] = znak_PC;
+        return;
+    }
+    //priorytet 5: losowy ruch
+    int w, k;
+    do {
+        w = rand() % 3;
+        k = rand() % 3;
+    } while (plansza[w][k] != " ");
+    plansza[w][k] = znak_PC;
+
+}
+bool kolko_krzyzyk_z_PC(int poziom_trudnosci) {
+    string plansza[3][3] = {
+        {" " , " ", " "},
+        {" ", " ", " "},
+        {" ", " ", " "}
+    };
+    bool remis = false;
+    char wybor;
+    int wiersz, kolumna, nr_ruchu = 0; //pierwszy ruch bedzie mial indeks 0
+    cout << "chcesz grac kolkiem czy krzyzykiem (wpisz O lub X): ";
+    cin >> wybor;
+    wybor = toupper(wybor); //w razie jakby ktos podal male 'o' albo male 'x'
+    string znak_gracza = (wybor == 'O') ? "O" : "X";
+    string znak_PC = (wybor == 'O') ? "X" : "O";
+
+    //wyswietlanie pustej planszy w svg
+    kolko_krzyzyk_svg(plansza);
+    cout << "Stworzono plik svg z plansza (nazwa: kolko_krzyzyk)" << endl;
+
+    //wyswietlanie pustej planszy w konsoli
+    cout << "  1   2   3" << endl;
+    for (int i = 0; i < 3; i++) {
+        cout << i+1 << "   |   |   " << endl;
+        if (i < 2)
+            cout << " ---+---+---" << endl;
+    }
+
+    cout << "Obowiazuje limit czasu 30 sekund na wykonanie ruchu" << endl;
+    cout << "zaczyna O" << endl;
+    const int limit_czasu = 30; //(sekund)
+
+    while (koniec_gry(plansza, remis) == "") {
+        string tura = (nr_ruchu % 2 == 0) ? "O" : "X";
+
+        if (tura == znak_PC) {
+            // ruch pc
+            if (poziom_trudnosci == 1)
+                ruch_PC_poziom_latwy(plansza, znak_PC);
+            else if (poziom_trudnosci == 2)
+                ruch_PC_poziom_trudny(plansza, znak_PC);
+        }
+        else {
+            // ruch gracza
+            time_t start = time(0); //pobranie czasu rozpoczeciua tury
+            while (true) {
+                cout << "W ktorym polu chcesz postawic znak?(wiersz, kolumna): ";
+                if (!(cin >> wiersz >> kolumna)) {
+                    cin.clear();
+                    cin.ignore(1000, '\n');
+                    cout << "Bledne wspolrzedne! Podaj liczby od 1 do 3." << endl;
+                    continue;
+                }
+
+                if (wiersz < 1 or wiersz > 3 or kolumna < 1 or kolumna > 3) {
+                    cout << "Bledne wspolrzedne! Podaj liczby od 1 do 3." << endl;
+                    continue;
+                }
+                wiersz -= 1; //dopasowywujemy dane wprowadzone przez uzytkownika do sposobu w jaki dzialaja tablice (numerowane od 0 a nie od 1)
+                kolumna -= 1;
+                if (plansza[wiersz][kolumna] != " ") {
+                    cout << "To pole jest juz zajete! Wybierz inne(wiersz, kolumna): ";
+                    continue;
+                }
+
+                plansza[wiersz][kolumna] = znak_gracza;
+                break;
+            }
+            time_t koniec = time(0); //czas po wykonaniu ruchu
+            double czas_tury = difftime(koniec, start);
+            if (czas_tury > limit_czasu) {
+                cout << "Przegrales! Przekroczyles limit czasu (ktory wynosi 30 sekund) o " << czas_tury - limit_czasu << " sekund(y)";
+                return false;
+            }
+        }
+
+        system("cls"); // Czyszczenie po ruchu
+        // rysowanie planszy po ruchu
+        cout << "  1   2   3" << endl;
+        for (int i = 0; i < 3; i++) {
+            cout << i+1 << " " << plansza[i][0] << " | " << plansza[i][1] << " | " << plansza[i][2] << endl;
+            if (i < 2)
+                cout << " ---+---+---" << endl;
+        }
+
+        nr_ruchu++;
+        kolko_krzyzyk_svg(plansza);
+
+        if (koniec_gry(plansza, remis) == "O") {
+            cout << "wygrywa O!" << endl;
+            break;
+        }
+        else if (koniec_gry(plansza, remis) == "X") {
+            cout << "wygrywa X!" << endl;
+            break;
+        }
+
+        if (nr_ruchu == 9 and koniec_gry(plansza, remis) == "") {
+            cout << "Remis!" << endl;
+            remis = true;
+            return remis;
+        }
+
+        if (nr_ruchu % 2 == 0)
+            cout << "Teraz ruch O" << endl;
+        else
+            cout << "Teraz ruch X" << endl;
+    }
+    return remis;
+}
+void warcaby_svg(string plansza[8][8]) {
+    ofstream plik4("warcaby.svg");
+    plik4 << "<svg width='850' height='850' xmlns='http://www.w3.org/2000/svg'>" << endl;
+    //numeracja
+    //rysowanie pol 
+    for (int i = 0; i < 8; i++) {
+        plik4 << "<text x='10' y='" << i * 100 + 110 << "' font-family= 'Arial' font-size='40' fill='black'>" << i + 1 << "</text>" << endl;
+        plik4 << "<text  x='" << i * 100 + 90 << "' y='40' font-family= 'Arial' font-size='40' fill='black'>" << i + 1 << "</text>" << endl; 
+        for (int j = 0; j < 8; j++) {
+            string kolor_pola = ((i + j) % 2 == 0) ? "whitesmoke" : "dimgray";
+            plik4 << "<rect x='" << j * 100 + 50 << "' y='" << i * 100 + 50 << "' width='100' height='100' fill='" << kolor_pola << " '/>" << endl; 
+            if (plansza[i][j] == "B") {  
+                //rysowanie bialego pionka
+                plik4 << "<circle cx='" << j * 100 + 50 + 50 << "' cy='" << i * 100 + 50 + 50 << "' r='40' fill='white' stroke='black' stroke-width='3' />" << endl; //jedno +50 aby pionek byl na srodku pla a drugie zeby uwzglednic margines = 50 na ktorym jest numeracja
+            }
+            else if (plansza[i][j] == "BD") { 
+                //rysowanie bialej damki
+                plik4 << "<circle cx='" << j * 100 + 50 + 50 << "' cy='" << i * 100 + 50 + 50 << "' r='40' fill='white' stroke='gold' stroke-width='3' />" << endl; 
+                //rysowanie korony
+                plik4 << "<line x1=\"" << 30 + 50 + j * 100 << "\" y1=\"" << 70 + 50 + i * 100 << "\" x2=\"" << 70 + 50 + j * 100 << "\" y2=\"" << 70 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 30 + 50 + j * 100 << "\" y1=\"" << 70 + 50 + i * 100 << "\" x2=\"" << 30 + 50 + j * 100 << "\" y2=\"" << 30 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 70 + 50 + j * 100 << "\" y1=\"" << 70 + 50 + i * 100 << "\" x2=\"" << 70 + 50 + j * 100 << "\" y2=\"" << 30 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 30 + 50 + j * 100 << "\" y1=\"" << 30 + 50 + i * 100 << "\" x2=\"" << 42 + 50 + j * 100 << "\" y2=\"" << 58 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 70 + 50 + j * 100 << "\" y1=\"" << 30 + 50 + i * 100 << "\" x2=\"" << 58 + 50 + j * 100 << "\" y2=\"" << 58 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 42 + 50 + j * 100 << "\" y1=\"" << 58 + 50 + i * 100 << "\" x2=\"" << 50 + 50 + j * 100 << "\" y2=\"" << 20 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 58 + 50 + j * 100 << "\" y1=\"" << 58 + 50 + i * 100 << "\" x2=\"" << 50 + 50 + j * 100 << "\" y2=\"" << 20 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+            }
+            else if (plansza[i][j] == "C") { 
+                //rysowanie czarnego pionka
+                plik4 << "<circle cx='" << j * 100 + 50 + 50 << "' cy='" << i * 100 + 50 + 50 << "' r='40' fill='black' stroke='black' stroke-width='3' />" << endl;
+            }
+            else if (plansza[i][j] == "CD") { 
+                //rysowanie czarnej damki
+                plik4 << "<circle cx='" << j * 100 + 50 + 50 << "' cy='" << i * 100 + 50 + 50 << "' r='40' fill='black' stroke='gold' stroke-width='3' />" << endl;
+                //rysowanir korony
+                plik4 << "<line x1=\"" << 30 + 50 + j * 100 << "\" y1=\"" << 70 + 50 + i * 100 << "\" x2=\"" << 70 + 50 + j * 100 << "\" y2=\"" << 70 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 30 + 50 + j * 100 << "\" y1=\"" << 70 + 50 + i * 100 << "\" x2=\"" << 30 + 50 + j * 100 << "\" y2=\"" << 30 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 70 + 50 + j * 100 << "\" y1=\"" << 70 + 50 + i * 100 << "\" x2=\"" << 70 + 50 + j * 100 << "\" y2=\"" << 30 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 30 + 50 + j * 100 << "\" y1=\"" << 30 + 50 + i * 100 << "\" x2=\"" << 42 + 50 + j * 100 << "\" y2=\"" << 58 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 70 + 50 + j * 100 << "\" y1=\"" << 30 + 50 + i * 100 << "\" x2=\"" << 58 + 50 + j * 100 << "\" y2=\"" << 58 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 42 + 50 + j * 100 << "\" y1=\"" << 58 + 50 + i * 100 << "\" x2=\"" << 50 + 50 + j * 100 << "\" y2=\"" << 20 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+                plik4 << "<line x1=\"" << 58 + 50 + j * 100 << "\" y1=\"" << 58 + 50 + i * 100 << "\" x2=\"" << 50 + 50 + j * 100 << "\" y2=\"" << 20 + 50 + i * 100 << "\" stroke=\"" << "gold" << "\" stroke-width=\"3\" />" << endl;
+            }
+        }
+    }
+    plik4 << "</svg>" << endl;
+    plik4.close();
+}
+void wstrzymanie_gry(string plansza[8][8], int nr_ruchu) {
+    ofstream plik5("wstrzymane_warcaby.txt");
+    if (!plik5.is_open()) {
+        cout << "Problem z plikiem";
+    }
+    else {
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                if (plansza[i][j] == " ")
+                    plik5 << ". "; //zapisujemy kropke bo spacja bylaby pominieta w odczycie
+                else if (plansza[i][j] == "C")
+                    plik5 << "C ";
+                else if (plansza[i][j] == "B")
+                    plik5 << "B ";
+                else if (plansza[i][j] == "BD")
+                    plik5 << "BD ";
+                else if (plansza[i][j] == "CD")
+                    plik5 << "CD ";
+            }
+            plik5 << endl;
+        }
+        plik5 << nr_ruchu;
+        plik5.close();
+        cout << "stan gry zostal zapisany" << endl;
+    }
+}
+void wznowienie_gry(string plansza[8][8], int &nr_ruchu) {
+    ifstream plik5("wstrzymane_warcaby.txt");
+    string odczyt;
+    if (!plik5.is_open()) {
+        cout << "Problem z plikiem";
+    }
+    else {
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                plik5 >> odczyt;
+                if (odczyt == ".")
+                    plansza[i][j] = " ";
+                else if (odczyt == "B")
+                    plansza[i][j] = "B";
+                else if (odczyt == "C")
+                    plansza[i][j] = "C";
+                else if (odczyt == "BD")
+                    plansza[i][j] = "BD";
+                else if (odczyt == "CD")
+                    plansza[i][j] = "CD";
+            }
+        }
+        plik5 >> nr_ruchu;
+        plik5.close();
+        cout << "wczytano stan gry" << endl;
+    }
+}
+bool czy_moze_zbic(string plansza[8][8], int nr_ruchu) {
+    string znak_gracza, znak_przeciwnika, damka_gracza, damka_przeciwnika;
+    znak_gracza = (nr_ruchu % 2 == 0) ? "B" : "C";
+    znak_przeciwnika = (nr_ruchu % 2 == 0) ? "C" : "B";
+    damka_gracza = znak_gracza + "D";
+    damka_przeciwnika = znak_przeciwnika + "D";
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            //sprawdzanie bicia pionkiem
+            if (plansza[i][j] == znak_gracza and (( ((i <= 5) == true and j <= 5 == true) and (plansza[i + 1][j + 1] == znak_przeciwnika or plansza[i + 1][j + 1] == damka_przeciwnika) and plansza[i + 2][j + 2] == " ") or
+                (((i <= 5) == true and j >= 2 == true) and (plansza[i + 1][j - 1] == znak_przeciwnika or plansza[i + 1][j - 1] == damka_przeciwnika) and plansza[i + 2][j - 2] == " ") or
+                (((i >= 2) == true and j <= 5 == true) and (plansza[i - 1][j + 1] == znak_przeciwnika or plansza[i - 1][j + 1] == damka_przeciwnika) and plansza[i - 2][j + 2] == " ") or
+                (((i >= 2) == true and j >= 2 == true) and (plansza[i - 1][j - 1] == znak_przeciwnika or plansza[i - 1][j - 1] == damka_przeciwnika) and plansza[i - 2][j - 2] == " "))) {
+                return true; //mozna zbic
+            }
+            //sprawdzanie bicia damka
+            if (plansza[i][j] == damka_gracza) {
+                int x = 1; //zmienna pomocnicza
+                //bicie po skosie w dol i prawo
+                while (i + x <= 6 and j + x <= 6 and plansza[i + x][j + x] == " ")
+                    x++;
+                if (i + x <= 6 and j + x <= 6) {
+                    if ((plansza[i + x][j + x] == znak_przeciwnika or plansza[i + x][j + x] == damka_przeciwnika) and plansza[i + x + 1][j + x + 1] == " ")
+                        return true;
+                }
+                x = 1; //resetujemy wartosc x
+                //bicie po skosie w dol i lewo
+                while (i + x <= 6 and j - x >= 1 and plansza[i + x][j - x] == " ")
+                    x++;
+                if (i + x <= 6 and j - x >= 1) {
+                    if ((plansza[i + x][j - x] == znak_przeciwnika or plansza[i + x][j - x] == damka_przeciwnika) and plansza[i + x + 1][j - x - 1] == " ")
+                        return true;
+                }
+                x = 1; //resetujemy wartosc x
+                //bicie po skosie w gore i prawo
+                while (i - x >= 1 and j + x <= 6 and plansza[i - x][j + x] == " ")
+                    x++;
+                if (i - x >= 1 and j + x <= 6) {
+                    if ((plansza[i - x][j + x] == znak_przeciwnika or plansza[i - x][j + x] == damka_przeciwnika) and plansza[i - x - 1][j + x + 1] == " ")
+                        return true;
+                }
+                x = 1; //resetujemy wartosc x
+                //bicie po skosie w gore i lewo
+                while (i - x >= 1 and j - x >= 1 and plansza[i - x][j - x] == " ")
+                    x++;
+                if (i - x >= 1 and j - x >= 1) {
+                    if ((plansza[i - x][j - x] == znak_przeciwnika or plansza[i - x][j - x] == damka_przeciwnika) and plansza[i - x - 1][j - x - 1] == " ")
+                        return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+bool czy_ten_konkretny_moze_zbic(string plansza[8][8], int i, int j, int nr_ruchu) {
+    string znak_gracza, znak_przeciwnika, damka_gracza, damka_przeciwnika;
+    znak_gracza = (nr_ruchu % 2 == 0) ? "B" : "C";
+    znak_przeciwnika = (nr_ruchu % 2 == 0) ? "C" : "B";
+    damka_gracza = znak_gracza + "D";
+    damka_przeciwnika = znak_przeciwnika + "D";
+    //sprawdzanie bicia pionkiem
+    if (plansza[i][j] == znak_gracza and ((((i <= 5) == true and j <= 5 == true) and (plansza[i + 1][j + 1] == znak_przeciwnika or plansza[i + 1][j + 1] == damka_przeciwnika) and plansza[i + 2][j + 2] == " ") or
+        (((i <= 5) == true and j >= 2 == true) and (plansza[i + 1][j - 1] == znak_przeciwnika or plansza[i + 1][j - 1] == damka_przeciwnika) and plansza[i + 2][j - 2] == " ") or
+        (((i >= 2) == true and j <= 5 == true) and (plansza[i - 1][j + 1] == znak_przeciwnika or plansza[i - 1][j + 1] == damka_przeciwnika) and plansza[i - 2][j + 2] == " ") or
+        (((i >= 2) == true and j >= 2 == true) and (plansza[i - 1][j - 1] == znak_przeciwnika or plansza[i - 1][j - 1] == damka_przeciwnika) and plansza[i - 2][j - 2] == " "))) {
+        return true; //mozna zbic
+    }
+    //sprawdzanie bicia damka
+    if (plansza[i][j] == damka_gracza) {
+        int x = 1; //zmienna pomocnicza
+        //bicie po skosie w dol i prawo
+        while (i + x <= 6 and j + x <= 6 and plansza[i + x][j + x] == " ")
+            x++;
+        if (i + x <= 6 and j + x <= 6) {
+            if ((plansza[i + x][j + x] == znak_przeciwnika or plansza[i + x][j + x] == damka_przeciwnika) and plansza[i + x + 1][j + x + 1] == " ")
+                return true;
+        }
+        x = 1; //resetujemy wartosc x
+        //bicie po skosie w dol i lewo
+        while (i + x <= 6 and j - x >= 1 and plansza[i + x][j - x] == " ")
+            x++;
+        if (i + x <= 6 and j - x >= 1) {
+            if ((plansza[i + x][j - x] == znak_przeciwnika or plansza[i + x][j - x] == damka_przeciwnika) and plansza[i + x + 1][j - x - 1] == " ")
+                return true;
+        }
+        x = 1; //resetujemy wartosc x
+        //bicie po skosie w gore i prawo
+        while (i - x >= 1 and j + x <= 6 and plansza[i - x][j + x] == " ")
+            x++;
+        if (i - x >= 1 and j + x <= 6) {
+            if ((plansza[i - x][j + x] == znak_przeciwnika or plansza[i - x][j + x] == damka_przeciwnika) and plansza[i - x - 1][j + x + 1] == " ")
+                return true;
+        }
+        x = 1; //resetujemy wartosc x
+        //bicie po skosie w gore i lewo
+        while (i - x >= 1 and j - x >= 1 and plansza[i - x][j - x] == " ")
+            x++;
+        if (i - x >= 1 and j - x >= 1) {
+            if ((plansza[i - x][j - x] == znak_przeciwnika or plansza[i - x][j - x] == damka_przeciwnika) and plansza[i - x - 1][j - x - 1] == " ")
+                return true;
+        }
+    }
+    return false;
+}
+void warcaby() {
+    int nr_ruchu = 0;
+    string znak_gracza, znak_przeciwnika, damka_gracza, damka_przeciwnika;
+    int aktualna_liczba_pionkow_B = 0;
+    int aktualna_liczba_pionkow_C = 0;
+    string plansza[8][8] = {
+        {" ", "C", " ", "C", " ", "C", " ", "C"}, 
+        {"C", " ", "C", " ", "C", " ", "C", " "},
+        {" ", "C", " ", "C", " ", "C", " ", "C"},
+        {" ", " ", " ", " ", " ", " ", " ", " "},
+        {" ", " ", " ", " ", " ", " ", " ", " "},
+        {"B", " ", "B", " ", "B", " ", "B", " "},
+        {" ", "B", " ", "B", " ", "B", " ", "B"},
+        {"B", " ", "B", " ", "B", " ", "B", " "} 
+    };
+    int w1, k1, w2, k2; //w1, k1 - wiersz i kolumna na ktorym pionek znajduje sie na poczatku, w1, k1 - wiersz i kolumna na ktory uzytkownik chce sie ruszyc
+    int wybor;
+    cout << "Czy chcesz zaczac gre od poczatku (wybierz 1) czy chcesz kontynuawac wstrzymana rozgrywke (wybierz 2): ";
+    cin >> wybor;
+    cout << "Zaczynajmy rozgrywke! W razie potrzeby wstrzymania gry wpisz '0' kiedy jestes zapytany o kolejny ruch " << endl;
+    if (wybor == 2) 
+        wznowienie_gry(plansza, nr_ruchu);
+    //wyswietlanie planszy
+    cout << "   1   2   3   4   5   6   7   8" << endl; //numeracaj kolumn
+    for (int i = 0; i < 8; i++) {
+        cout << i + 1 << "  "; //numeracja rzedow
+        for (int j = 0; j < 8; j++) {
+            if (plansza[i][j] == "B" or plansza[i][j] == "C" or plansza[i][j] == " ") {
+                cout << plansza[i][j] << " ";
+            }
+            else if (plansza[i][j] == "BD" or plansza[i][j] == "CD") { //warunek aby plansza sie nie rozjezdzala w konsoli (zamiast spacji po znaku jest litera D w przypadku gdy na danym polu stoi damka
+                cout << plansza[i][j];
+            }
+            if (j < 7) { //aby na prawej krawedzi planszy wzor ponizej juz nie byl rysowany
+                cout << "| ";
+            }
+        }
+        cout << endl;
+        if (i < 7) //aby na dolnej krawedzi planszy wzor ponizej juz nie byl rysowany
+            cout << "  ---+---+---+---+---+---+---+---";
+        cout << endl;
+
+    }
+    //rysowanie planszy w svg
+    warcaby_svg(plansza);
+    bool bicie_w_toku = false;
+    int wymuszoneW = -1, wymuszoneK = -1;
+    while (true) {
+        aktualna_liczba_pionkow_B = 0; //zerujemy aktualna liczbe pionkow aby nie dodawaly sie do liczby wyliczonej w poprzedniej turze
+        aktualna_liczba_pionkow_C = 0;
+        //sprawdzanie ile jest pionkow w kazdej druzynie
+        for (int i = 0; i < 8; i++){
+            for (int j = 0; j < 8; j++) {
+                if (plansza[i][j] == "B" or plansza[i][j] == "BD")
+                    aktualna_liczba_pionkow_B++;
+                if (plansza[i][j] == "C" or plansza[i][j] == "CD")
+                    aktualna_liczba_pionkow_C++;
+            }
+        }
+        //sprawdzanie czy ktorys z graczy nie stracil juz wszystkich pionkow (przegral)
+        if (aktualna_liczba_pionkow_B == 0) {
+            cout << "Wygrywa C!";
+            break;
+        }
+        if (aktualna_liczba_pionkow_C == 0) {
+            cout << "Wygrywa B!";
+            break;
+        }
+        znak_gracza = (nr_ruchu % 2 == 0) ? "B" : "C";
+        znak_przeciwnika = (nr_ruchu % 2 == 0) ? "C" : "B";
+        damka_gracza = znak_gracza + "D";
+        damka_przeciwnika = znak_przeciwnika + "D";
+        cout << "Teraz ruch "<< znak_gracza << endl;
+        cout << "Jakim pionkiem chcesz sie ruszyc i na jakie pole (podaj wiersz i kolumne na jakim jest pionek a potem wiersz i kolumne na ktore chcesz sie ruszyc): ";
+        cin >> w1;
+        if (w1 == 0) { //wstrzymanie gry
+            wstrzymanie_gry(plansza, nr_ruchu);
+            break;
+        }
+        cin >> k1 >> w2 >> k2;
+        bool przymus_bicia = czy_moze_zbic(plansza, nr_ruchu);
+        if (bicie_w_toku == true and (w1 != wymuszoneW + 1 or k1 != wymuszoneK + 1)) { //+1 poniewaz wymuszoneW(K) ma przypisana wartosc wczesniejszego w2 (ono jest w zakresie 0-7 (bo robilismy dekrementacje) a nie 1-8)
+            cout << "Musisz kontynuowac bicie z pola " << wymuszoneW  + 1 << " " << wymuszoneK + 1 << endl;
+            continue;
+        }
+        if (przymus_bicia == true and abs(w2 - w1) < 2) {
+            cout << "Bicie jest obowiazkowe!" << endl;
+            continue;
+        }
+        if (w1 < 0 or w1 > 8 or k1 < 1 or k1 > 8 or w2 < 1 or w2 > 8 or k2 < 1 or k2 > 8) { 
+            cout << "Wspolrzedne poza plansza (1-8)!" << endl;
+            continue;
+        }
+        w1 -= 1; //dopasowywujemy dane wprowadzone przez uzytkownika do sposobu w jaki dzialaja tablice (numerowane od 0 a nie od 1)
+        k1 -= 1;
+        w2 -= 1;
+        k2 -= 1;
+        //logika bicia pionkiem
+        if (plansza[w1][k1] == znak_gracza and plansza[w2][k2] == " " and w2 - w1 == 2 and k2 - k1 == 2 and (plansza[w1 + 1][k1 + 1] == znak_przeciwnika or 
+            plansza[w1 + 1][k1 + 1] == damka_przeciwnika)) { //bicie w dol w prawo
+            plansza[w1][k1] = " ";
+            plansza[w1 + 1][k1 + 1] = " ";
+            plansza[w2][k2] = znak_gracza;
+            cout << "Zbito pionek gracza " << znak_przeciwnika << endl;
+            if (czy_ten_konkretny_moze_zbic(plansza, w2, k2, nr_ruchu) == true) {
+                bicie_w_toku = true;
+                wymuszoneW = w2;
+                wymuszoneK = k2;
+                cout << "Nalezy kontynuowac bicie tym samym pionkiem (bicie wielokrotne)" << endl;
+            }
+            else {
+                bicie_w_toku = false;
+                nr_ruchu++;
+            }
+        }
+        else if (plansza[w1][k1] == znak_gracza and plansza[w2][k2] == " " and w1 - w2 == 2 and k2 - k1 == 2 and (plansza[w1 - 1][k1 + 1] == znak_przeciwnika or
+            plansza[w1 - 1][k1 + 1] == damka_przeciwnika)) { //bicie w gore w prawo
+            plansza[w1][k1] = " ";
+            plansza[w1 - 1][k1 + 1] = " ";
+            plansza[w2][k2] = znak_gracza;
+            cout << "Zbito pionek gracza " << znak_przeciwnika << endl;
+            if (czy_ten_konkretny_moze_zbic(plansza, w2, k2, nr_ruchu) == true) {
+                bicie_w_toku = true;
+                wymuszoneW = w2;
+                wymuszoneK = k2;
+                cout << "Nalezy kontynuowac bicie tym samym pionkiem (bicie wielokrotne)" << endl;
+            }
+            else {
+                bicie_w_toku = false;
+                nr_ruchu++;
+            }
+        }
+        else if (plansza[w1][k1] == znak_gracza and plansza[w2][k2] == " " and w2 - w1 == 2 and k1 - k2 == 2 and (plansza[w1 + 1][k1 - 1] == znak_przeciwnika or
+            plansza[w1 + 1][k1 - 1] == damka_przeciwnika)) { // bicie w dol w lewo
+            plansza[w1][k1] = " ";
+            plansza[w1 + 1][k1 - 1] = " ";
+            plansza[w2][k2] = znak_gracza;
+            cout << "Zbito pionek gracza " << znak_przeciwnika << endl;
+            if (czy_ten_konkretny_moze_zbic(plansza, w2, k2, nr_ruchu) == true) {
+                bicie_w_toku = true;
+                wymuszoneW = w2;
+                wymuszoneK = k2;
+                cout << "Nalezy kontynuowac bicie tym samym pionkiem (bicie wielokrotne)" << endl;
+            }
+            else {
+                bicie_w_toku = false;
+                nr_ruchu++;
+            }
+        }
+        else if (plansza[w1][k1] == znak_gracza and plansza[w2][k2] == " " and w1 - w2 == 2 and k1 - k2 == 2 and (plansza[w1 - 1][k1 - 1] == znak_przeciwnika or
+            plansza[w1 - 1][k1 - 1] == damka_przeciwnika)) { // bicie w gore w lewo
+            plansza[w1][k1] = " ";
+            plansza[w1 - 1][k1 - 1] = " ";
+            plansza[w2][k2] = znak_gracza;
+            cout << "Zbito pionek gracza " << znak_przeciwnika << endl;
+            if (czy_ten_konkretny_moze_zbic(plansza, w2, k2, nr_ruchu) == true) {
+                bicie_w_toku = true;
+                wymuszoneW = w2;
+                wymuszoneK = k2;
+                cout << "Nalezy kontynuowac bicie tym samym pionkiem (bicie wielokrotne)" << endl;
+            }
+            else {
+                bicie_w_toku = false;
+                nr_ruchu++;
+            }
+        }
+        
+        //logika wykonywania ruchu pionkiem bez bicia
+        else if (plansza[w1][k1] == znak_gracza and plansza[w2][k2] == " " and ((znak_gracza == "C" and w2 - w1 == 1 and abs(k2 - k1) == 1) 
+            or (znak_gracza == "B" and w1 - w2 == 1 and abs(k2 - k1) == 1))) { //warunki aby C poruszal sie w dol planszy a B w gore planszy
+            plansza[w1][k1] = " ";
+            plansza[w2][k2] = znak_gracza;
+            nr_ruchu++;
+
+            //zamiana pionka w damke
+            if (znak_gracza == "B" and w2 == 0) {
+                cout << "Zamiana pionka gracza " << znak_gracza << " w damke" << endl;
+                plansza[w2][k2] = "BD"; //- biala damka
+            }
+            else if (znak_gracza == "C" and w2 == 7) {
+                cout << "Zamiana pionka gracza " << znak_gracza << " w damke" << endl;
+                plansza[w2][k2] = "CD"; //- czarna damka
+            }
+        }
+        //logika ruchu i bicia damka
+        else if (plansza[w1][k1] == damka_gracza and plansza[w2][k2] == " " and abs(w2 - w1) == abs(k2 - k1)) {
+            int krokW = (w2 > w1) ? 1 : -1;
+            int krokK = (k2 > k1) ? 1 : -1;
+            int sprawdzW = w1 + krokW;
+            int sprawdzK = k1 + krokK;
+            int zbityW, zbityK;
+            bool czy_nie_ma_swoich_na_drodze = true;
+            int ile_przeciwnikow_na_drodze = 0;
+            while (sprawdzW != w2) {
+                if (plansza[sprawdzW][sprawdzK] == znak_gracza or plansza[sprawdzW][sprawdzK] == damka_gracza) {
+                    czy_nie_ma_swoich_na_drodze = false; //pionek/damka gracza stoja na drodze
+                    break;
+                }
+                else if (plansza[sprawdzW][sprawdzK] == znak_przeciwnika or plansza[sprawdzW][sprawdzK] == damka_przeciwnika) { //pionek/damka przeciwnika stoja na drodze
+                    ile_przeciwnikow_na_drodze++; 
+                    zbityW = sprawdzW;
+                    zbityK = sprawdzK;
+
+                }
+                sprawdzW += krokW;
+                sprawdzK += krokK;
+            }
+            //ruch bez bicia
+            if (czy_nie_ma_swoich_na_drodze == true and ile_przeciwnikow_na_drodze == 0) {
+                if (czy_moze_zbic(plansza, nr_ruchu) == true) {
+                    cout << "bicie jest obowiazkowe" << endl;
+                    continue;
+                }
+                else {
+                    plansza[w1][k1] = " ";
+                    plansza[w2][k2] = damka_gracza;
+                    nr_ruchu++;
+                }
+            }
+            //ruch z biciem
+            else if (czy_nie_ma_swoich_na_drodze == true and ile_przeciwnikow_na_drodze == 1) {
+                plansza[w1][k1] = " ";
+                plansza[w2][k2] = damka_gracza;
+                plansza[zbityW][zbityK] = " ";
+                cout << "Zbito pionek gracza " << znak_przeciwnika << endl;
+                if (czy_ten_konkretny_moze_zbic(plansza, w2, k2, nr_ruchu) == true) {
+                    bicie_w_toku = true;
+                    wymuszoneW = w2;
+                    wymuszoneK = k2;
+                    cout << "Nalezy kontynuowac bicie tym samym pionkiem (bicie wielokrotne)" << endl;
+                }
+                else {
+                    bicie_w_toku = false;
+                    nr_ruchu++;
+                }
+            }
+            else
+                cout << "Droga zablokowana przez inny pionek" << endl;
+        }
+        else {
+            cout << "Nieprawidlowy ruch! Sprobuj ponownie" << endl;
+            continue;
+        }
+        //wyswietlanie planszy
+        cout << "   1   2   3   4   5   6   7   8" << endl; //numeracaj kolumn
+        for (int i = 0; i < 8; i++) {
+            cout << i + 1 << "  "; //numeracja rzedow
+            for (int j = 0; j < 8; j++) {
+                if (plansza[i][j] == "B" or plansza[i][j] == "C" or plansza[i][j] == " ") {
+                    cout << plansza[i][j] << " ";
+                }
+                else if (plansza[i][j] == "BD" or plansza[i][j] == "CD") { //warunek aby plansza sie nie rozjezdzala w konsoli (zamiast spacji po znaku jest litera D w przypadku gdy na danym polu stoi damka
+                    cout << plansza[i][j];
+                }
+                if (j < 7) { //aby na prawej krawedzi planszy wzor ponizej juz nie byl rysowany
+                    cout << "| ";
+                }
+            }
+            cout << endl;
+            if (i < 7) //aby na dolnej krawedzi planszy wzor ponizej juz nie byl rysowany
+                cout << "  ---+---+---+---+---+---+---+---";
+            cout << endl;
+
+        }
+        
+        //wyswietlanie plszanszy w svg
+        warcaby_svg(plansza);
+    }
+}
+int main()
+{
+    int poziom_trudnosci;
+    char wybor;
+    srand(time(NULL));
+    do {
+        cout << endl << "-----MENU GLOWNE-----" << endl;
+        cout << "Wybierz '1' aby wygenerowac pusty plik svg" << endl;
+        cout << "Wybierz '2' aby wygenerowac zaawansowany plik svg" << endl;
+        cout << "Wybierz '3' aby zagrac w kolko krzyzyk z innym graczem" << endl;
+        cout << "Wybierz '4' aby zagrac w kolko krzyzyk z komputerem" << endl;
+        cout << "Wybierz '5' aby zagrac w warcaby" << endl;
+        cout << "Wybierz 'H' aby otrzymac pomoc" << endl;
+        cout << "Wybierz 'X' aby wyjsc z programu" << endl;
+        cout << "Wybierz opcje: ";
+        cin >> wybor;
+        //gdyby uzytkownik podal male x (lub h) to zamieniamy je na wielkie X (lub H) aby funckja zadzialala
+        wybor = toupper(wybor);
+        switch (wybor) {
+        case '1':
+            generowanie_pustego_pliku();
+            break;
+        case '2':
+            generowanie_zaawansowanego_pliku();
+            break;
+        case '3':
+            kolko_krzyzyk();
+            break;
+        case '4':
+            //kolko krzyzyjk z komputeren
+            cout << "Wybierz poziom trudnosci przeciwnika (latwy - wpisz '1', trudny wpisz '2'): "; //latwy stawia znaki losowo, trudny kieruje sie logika oparta na kilku priorytetach opisachych w funckji ruch_PC_poziom_trudnosci
+            cin >> poziom_trudnosci;
+            cin.clear();   // czyszczenie strumienia przed wejsciem do gry
+            cin.ignore(1000, '\n');
+            kolko_krzyzyk_z_PC(poziom_trudnosci);
+            break;
+        case '5':
+            warcaby();
+            break;
+        case 'H':
+            pomoc();
+            break;
+        case 'X':
+            cout << "zamykanie programu" << endl;
+            break;
+        default:
+            cout << "Niepoprawny wybor!" << endl;
+        }
+    } while (wybor != 'X');
+    return 0;
+}
